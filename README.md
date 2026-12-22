@@ -124,6 +124,9 @@ cited page, drops what does not match, and writes a review sheet at `work/review
 numbers at the end are yours: how many claims the model proposed, how many survived the
 check, how many were dropped.
 
+A folder of long documents can take a while. If a run is interrupted, add `--resume` to the
+same command — it keeps the claims already written and skips the pages already read.
+
 ### 7. A person reads every claim
 
 Open the review sheet in any text editor (Mac: `open -e work/review.md`). It looks like:
@@ -170,6 +173,7 @@ without a quote does not exist.
 | Folder | What it is |
 |---|---|
 | `docs/loop.md` | The five steps in detail, plus how to grade what you find (fact / inference / opinion / unverified) |
+| `docs/phase2-plan.md` | The plan for the specialist model: corpus → reader pass → dataset → QLoRA → before/after eval |
 | `kit/requests/` | Public-records request letter, fee-waiver request, follow-up and appeal templates; notes for other states |
 | `kit/model/` | How to download and run the model, the model's rules, and the three prompts: `read-budget.md` for budgets and ledgers, `compare-docs.md` to compare two documents, `extract-claims.md` for a single passage |
 | `kit/agent/` | `audit.py` — the one command that runs steps 6–8 above, plus `receipt` for step 9; `build_dataset.py` turns a finished audit into training data for a custom model |

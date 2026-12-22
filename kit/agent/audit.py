@@ -87,7 +87,7 @@ def cmd_run(a) -> int:
         return 2
 
     # 1. read — local model proposes claims with verbatim quotes
-    if claims.exists():
+    if claims.exists() and not a.resume:
         claims.unlink()  # reader appends; a rerun should not double-count
     read_cmd = [PY, str(KIT / "model" / "run_reader.py"), "--docs", str(docs),
                 "--prompt", a.prompt, "--out", str(claims), "--base-url", a.base_url]
@@ -96,6 +96,8 @@ def cmd_run(a) -> int:
             read_cmd += [flag, str(val)]
     if a.no_think:
         read_cmd.append("--no-think")
+    if a.resume:
+        read_cmd.append("--resume")
     r = _run(read_cmd, capture_output=True)
     if r.returncode != 0:
         print((r.stderr or r.stdout or f"reader exited {r.returncode}")[-3000:], file=sys.stderr)
@@ -181,6 +183,8 @@ def main(argv=None) -> int:
     r.add_argument("--model", default=None)
     r.add_argument("--no-think", action="store_true")
     r.add_argument("--limit", type=int, default=None)
+    r.add_argument("--resume", action="store_true",
+                   help="continue an interrupted run: keep claims.jsonl and skip chunks already read")
     r.add_argument("--max-tokens", type=int, default=None)
     r.add_argument("--only-money", action="store_true", help="review sheet limited to dollar claims")
     r.add_argument("--sheet-name", default=None)

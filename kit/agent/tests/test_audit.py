@@ -19,6 +19,8 @@ CLAIMS = [
 
 
 class Handler(BaseHTTPRequestHandler):
+    posts = 0
+
     def log_message(self, format, *args):
         pass
 
@@ -36,6 +38,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         n = int(self.headers.get("Content-Length", 0))
         self.rfile.read(n)
+        Handler.posts += 1
         content = "\n".join(json.dumps(c) for c in CLAIMS)
         self._send({"choices": [{"message": {"content": content, "reasoning_content": ""},
                                  "finish_reason": "stop"}]})
@@ -43,6 +46,7 @@ class Handler(BaseHTTPRequestHandler):
 
 class AuditAgentTest(unittest.TestCase):
     def setUp(self):
+        Handler.posts = 0
         self.srv = HTTPServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.url = f"http://127.0.0.1:{self.srv.server_address[1]}"
@@ -81,6 +85,37 @@ class AuditAgentTest(unittest.TestCase):
             self.assertIn("The City spent $10 on coffee.", md)
             self.assertIn("1 agrees, 1 drop", md)
             self.assertIn("not an accusation", md)
+
+    def test_resume_skips_chunks_already_read(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            docs = td / "docs"
+            docs.mkdir()
+            (docs / "budget.txt").write_text("The City spent $10 on coffee.\fThe audit found 3 issues.")
+            work = td / "work"
+            base = ["run", "--docs", str(docs), "--workdir", str(work),
+                    "--base-url", self.url, "--no-think"]
+
+            rc = audit.main(base + ["--limit", "1"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(Handler.posts, 1)
+            self.assertEqual(audit.count_lines(work / "claims.jsonl"), 2)
+
+            rc = audit.main(base + ["--resume"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(Handler.posts, 2)  # only the second chunk was read
+            self.assertEqual(audit.count_lines(work / "claims.jsonl"), 4)
+            self.assertEqual(audit.count_lines(work / "claims.verified.jsonl"), 2)
+
+            rc = audit.main(base + ["--resume"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(Handler.posts, 2)  # nothing left to do
+            self.assertEqual(audit.count_lines(work / "claims.jsonl"), 4)
+
+            rc = audit.main(base + ["--limit", "1"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(Handler.posts, 3)  # no --resume: starts over
+            self.assertEqual(audit.count_lines(work / "claims.jsonl"), 2)
 
 
 if __name__ == "__main__":

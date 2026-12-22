@@ -103,6 +103,8 @@ def main(argv=None) -> int:
     ap.add_argument("--no-think", action="store_true",
                     help="ask the server to disable thinking (chat_template_kwargs.enable_thinking=false)")
     ap.add_argument("--limit", type=int, default=0, help="stop after N chunks (0 = all)")
+    ap.add_argument("--resume", action="store_true",
+                    help="continue an interrupted run: skip chunks listed in <out>.done (default: start over)")
     a = ap.parse_args(argv)
 
     model = a.model
@@ -118,13 +120,23 @@ def main(argv=None) -> int:
     docs = [p for p in sorted(Path(a.docs).glob("*")) if p.is_file() and p.suffix.lower() in SUFFIXES]
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    done_path = Path(str(out) + ".done")  # one "document\tchunk_index" line per chunk already read
+    done: set[str] = set()
+    if a.resume and done_path.exists():
+        done = {l.strip() for l in done_path.read_text(errors="ignore").splitlines() if l.strip()}
+    elif not a.resume:
+        done_path.unlink(missing_ok=True)
 
-    written = skipped = bad = reasoning_only = 0
+    written = skipped = bad = reasoning_only = resumed_skips = 0
     done_chunks = 0
-    with out.open("a") as fh:
+    with out.open("a") as fh, done_path.open("a") as dfh:
         for doc in docs:
             text = doc.read_text(errors="ignore")
-            for page_no, chunk in chunk_doc(text, a.max_chars):
+            for ci, (page_no, chunk) in enumerate(chunk_doc(text, a.max_chars)):
+                key = f"{doc.name}\t{ci}"
+                if key in done:
+                    resumed_skips += 1
+                    continue
                 if a.limit and done_chunks >= a.limit:
                     break
                 prompt = (template.replace("{{document}}", doc.name)
@@ -147,13 +159,16 @@ def main(argv=None) -> int:
                     o.setdefault("page", page_no)
                     fh.write(json.dumps(o, ensure_ascii=False) + "\n")
                     written += 1
+                fh.flush()
+                dfh.write(key + "\n")
+                dfh.flush()
                 print(f"[{done_chunks}] {doc.name} p{page_no}: {len(objs)} object(s), {b} unparseable line(s)",
                       file=sys.stderr)
             if a.limit and done_chunks >= a.limit:
                 break
 
-    print(json.dumps({"chunks_processed": done_chunks, "claims_written": written,
-                      "skipped": skipped, "unparseable_lines": bad,
+    print(json.dumps({"chunks_processed": done_chunks, "chunks_skipped_done": resumed_skips,
+                      "claims_written": written, "skipped": skipped, "unparseable_lines": bad,
                       "reasoning_only_replies": reasoning_only, "out": str(out)}, indent=2))
     return 0
 
