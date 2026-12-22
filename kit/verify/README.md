@@ -15,6 +15,17 @@ A claim survives only if its `quote` appears **verbatim** in the document it nam
 
 **Rule: only `claims.verified.jsonl` goes into a published receipt.**
 
+## 1b. Did a person read the page? (`review_sheet.py`, `signoff.py`)
+
+`review_sheet.py --claims work/claims.verified.jsonl --out work/review.md` makes the sheet:
+every surviving claim, grouped by page, with three tick boxes per claim — `agrees` / `fix` /
+`drop` (`--only-money` narrows it to the dollar claims). A human ticks exactly one per claim.
+
+`signoff.py --sheet work/review.md --claims work/claims.verified.jsonl --reviewer "Your Name" --out work/publish.jsonl`
+parses the ticks, merges the claim fields back in and stamps `decision`, `verified_by`,
+`verified_on`. It exits 1 if a claim is unticked or ticked twice — a sheet cannot be
+silently half-signed. The `agrees` rows are what a receipt may cite.
+
 ## 2. Is the model behaving? (`harness.py`, `kl_check.py`, the 25-prompt suite)
 
 Same instruments used on the abliteration run: the eval harness measures false refusals and accuracy on a benign 25-prompt suite; `kl_check.py` measures drift between the base model and the abliterated reader (top-k KL). Use them to show that the tool works and to report what the abliteration cost.

@@ -35,6 +35,8 @@ Serve the local model (see `kit/model/serving.md`), then run the prompts in `kit
 - `compare-docs.md` — compare two documents and report contradictions
 - `extract-claims.md` — turn a passage into the strict claim schema
 
+Shortcut: `python3 kit/agent/audit.py run --docs work/docs --workdir work --no-think` runs this step and the next one in one command (PDFs → docs → claims → verify → review sheet).
+
 The model must answer in the claim schema (JSON Lines, one claim per line):
 
 ```json
@@ -66,9 +68,15 @@ proves the words exist on the page, but only a person can tell whether the page 
 what the claim claims — the right year, the right fund, the right parties, not a sentence cut
 off mid-clause. A claim whose page nobody has read is **not published**.
 
-Record the sign-off: add `"verified_by"` and `"verified_on"` to each surviving claim (or a
-line per claim in `work/verified.md`: id, reviewer, date, page read ✓). The publish checklist
-in `kit/publish/receipt-template.md` requires it.
+Record the sign-off: tick each claim on the sheet (`agrees` / `fix` / `drop`) and run
+
+```
+python3 kit/verify/signoff.py --sheet work/review.md --claims work/claims.verified.jsonl --reviewer "Your Name" --out work/publish.jsonl
+```
+
+It stamps `verified_by`, `verified_on` and the decision on every claim and refuses to run if any
+block is unticked. Then `python3 kit/agent/audit.py receipt --publish work/publish.jsonl --out work/receipt-draft.md`
+drafts the receipt from the `agrees` rows. The publish checklist in `kit/publish/receipt-template.md` requires it.
 
 The tool finds anomalies; the person makes the call.
 

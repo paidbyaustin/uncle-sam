@@ -1,4 +1,4 @@
-# Uncle Sam — Civic Audit Kit v0.1
+# Uncle Sam — open-source civic audit agent
 
 **A free, open-source tool to audit your city government and bring the money back where it belongs — in your community.**
 
@@ -65,7 +65,7 @@ turns the signed claims into a receipt draft. The agent reads and checks; the hu
 2. Copy `kit/requests/texas/tpia-request-template.md`, fill it for the office you are auditing, send it. File the fee waiver at the same time.
 3. When the records arrive, `mkdir -p work/docs` and put the text files (and/or the PDFs) in it.
 4. Serve the model (`kit/model/serving.md`), then run `python3 kit/agent/audit.py run --docs work/docs --workdir work --no-think` — it converts PDFs, has the model propose claims, runs the verbatim + page check, and writes the human review sheet.
-5. Tick the sheet, run `kit/verify/signoff.py` to record who read what, then `python3 kit/agent/audit.py receipt --publish work/publish.jsonl --out work/receipt-draft.md`.
+5. Open `work/review.md`, tick ONE box per claim, then `python3 kit/verify/signoff.py --sheet work/review.md --claims work/claims.verified.jsonl --reviewer "Your Name" --out work/publish.jsonl` — then `python3 kit/agent/audit.py receipt --publish work/publish.jsonl --out work/receipt-draft.md`.
 6. Publish using `kit/publish/receipt-template.md`, with `kit/publish/correction-policy.md` linked.
 
 ## The model — and why abliterated

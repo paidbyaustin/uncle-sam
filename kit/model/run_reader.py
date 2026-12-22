@@ -111,7 +111,7 @@ def main(argv=None) -> int:
             with urllib.request.urlopen(a.base_url.rstrip("/") + "/v1/models", timeout=10) as r:
                 model = json.loads(r.read().decode())["data"][0]["id"]
         except Exception as e:  # noqa: BLE001
-            print(f"Cannot reach {a.base_url}/v1/models: {e}. Is llama-server running?", file=sys.stderr)
+            print(f"Cannot reach {a.base_url}/v1/models: {e}. Is llama-server running? See kit/model/serving.md", file=sys.stderr)
             return 2
 
     template = Path(a.prompt).read_text()
