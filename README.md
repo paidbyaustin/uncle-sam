@@ -1,79 +1,206 @@
-# Uncle Sam — open-source audit agent
+# Uncle Sam — an open-source audit agent
 
-**A free, open-source tool to audit your city government and bring the money back where it belongs — in your community.**
+**A free tool that helps a resident check how a city spends public money — and prove every
+point with a quote from the actual record.**
 
-A toolkit for a resident with a laptop: file the public-records request, collect the documents, let a local model read the record and propose findings, verify every claim against a page, publish a receipt.
+You do not need to be a programmer to use this. If you can use a web browser, a text editor
+and type a command now and then, follow this page top to bottom and you will end with a
+finished receipt.
 
-**The one rule of this repo: no citation, no claim.** Every sentence the tool outputs about your city must point at a document and a page, with a verbatim quote. Anything that cannot be cited is dropped, not softened.
+**The one rule: no citation, no claim.** Every finding the tool produces about your city must
+point at a document and a page, with the exact words ("verbatim quote"). Anything that cannot
+be cited is dropped, not softened.
 
-**See a finished receipt:** [`case-studies/01-austin/receipt-credit-cards-2026-11.md`](case-studies/01-austin/receipt-credit-cards-2026-11.md) — Austin's credit cards audit, 15 claims, each one quoted and page-checked, with the sign-off record beside it.
+**See a finished receipt:** [`case-studies/01-austin/receipt-credit-cards-2026-11.md`](case-studies/01-austin/receipt-credit-cards-2026-11.md)
+— Austin's credit cards audit, 15 claims, each one quoted and page-checked, with the sign-off
+record next to it.
 
-## The loop (five steps)
+## How it works
 
-```
-1. FILE      public-records request (template + fee waiver)
-2. COLLECT   assemble documents, keep a log (what arrived, when, from whom)
-3. READ      local model reads + proposes claims, each pinned to doc + page
-4. VERIFY    quote must appear in the source; unverified claims are dropped; human checks
-5. PUBLISH   receipt: claim, quote, page, status; corrections policy attached
-```
+The whole job is five steps. Only step 4 needs a person, and that person is you.
 
-Details: [`docs/loop.md`](docs/loop.md).
+| Step | What happens | Done by |
+|---|---|---|
+| **1. File** | Ask your city for records. A "public-records request" is a letter saying which records you want; by law the city must answer (Texas: the Public Information Act). Templates and a fee waiver are in `kit/requests/`. | you |
+| **2. Collect** | When the records arrive, put the files in one folder and note what came, when, from whom. | you |
+| **3. Read** | A local AI model reads the documents and writes down possible findings. Each finding must come with the exact sentence it was based on, and the page number. | the program |
+| **4. Verify** | A small check confirms the quote really is on that page; if not, the finding is dropped. Then a person opens the PDF, reads the page, and marks each surviving claim agree / fix / drop. | program, then you |
+| **5. Publish** | What was ticked "agrees" becomes a "receipt": the claim, its quote, its page, and who checked it and when. | the program |
 
-## See it work — 30 seconds, no model
+More detail on each step: [`docs/loop.md`](docs/loop.md).
+
+## See it work in 30 seconds — nothing to install
+
+The demo runs on a tiny fake budget with three claims already prepared. One command:
 
 ```
 python3 kit/verify/claim_check.py --claims examples/sample-demo/claims.jsonl --docs examples/sample-demo/docs
 ```
 
-Two claims pass (the quote is on the cited page), one is dropped (its quote is nowhere in the
-document). Exit code 1 because one was dropped. That is the whole rule: no citation, no claim.
+You should see two claims pass and one fail:
 
-## The agent — one command
+```
+[OK]   The Public Works Department spent $12,400 on office chairs.
+[OK]   The Fleet Division spent $310,000 on fuel in fiscal year 2026.
+[FAIL] The Fire Department spent $999,000 on overtime. — quote not found in document (verbatim check failed)
 
-`kit/agent/audit.py` runs the loop on a folder of records (default prompt: `kit/model/prompts/read-budget.md` for budgets and ledgers; pass `--prompt kit/model/prompts/compare-docs.md` to compare two documents, or `extract-claims.md` for a single passage):
+survived 2 / 3; dropped 1
+```
+
+The third claim made up a quote that is nowhere in the document, so it is thrown away. That is
+the whole rule: no citation, no claim. ("Exit code 1" at the end is expected here — it is how
+the script reports that something was dropped.)
+
+## What you need
+
+| You need | What it is for | How to get it |
+|---|---|---|
+| Python 3.9 or newer | runs the kit | already on macOS and Linux. Check with `python3 --version`; if missing, install from python.org |
+| `pdftotext` | turns PDFs into plain text | `brew install poppler` on a Mac (needs Homebrew, brew.sh), `sudo apt install poppler-utils` on Linux. Skip if your records are already text files |
+| llama.cpp | runs the AI model on your computer | `brew install llama.cpp` on a Mac, or build from <https://github.com/ggml-org/llama.cpp> |
+| a model file | the "brain" that reads the records | one ~6 GB download, one time — see [`kit/model/serving.md`](kit/model/serving.md) |
+
+A normal laptop with 16 GB of memory is enough. No graphics card, no paid account.
+
+## Step by step (about 20 minutes the first time)
+
+### 1. Download the files
+
+On the GitHub page, click the green **Code** button → **Download ZIP**, then unzip it.
+(Or, if you already use git: `git clone https://github.com/paidbyaustin/uncle-sam.git`)
+
+### 2. Open a Terminal window in that folder
+
+On a Mac: open **Terminal**, type `cd ` (with a space after it), drag the unzipped folder
+from Finder into the Terminal window, press Return. Type `ls` and press Return — you should
+see `README.md` and `kit`. Every command on this page is typed in that window.
+
+### 3. Run the 30-second demo above
+
+That confirms Python and the kit work before you download anything big.
+
+### 4. Get one document to audit
+
+Pick any one:
+
+- **Your own public record.** Any city budget PDF, a credit-card statement, an audit report —
+  it is public, you can download it.
+- **Ask for one.** Copy `kit/requests/texas/tpia-request-template.md`, fill in the office and
+  the records you want, send it. File the fee waiver at the same time.
+- **Just practice.** Use the demo budget: `mkdir -p work/docs` then
+  `cp examples/sample-demo/docs/budget-sample.txt work/docs/`
+
+Put your file in the `work/docs` folder.
+
+### 5. Start the model (one time setup)
+
+From here on, use two Terminal windows: one keeps the model running, the other is where you
+type the audit commands. In the first one, after following [`kit/model/serving.md`](kit/model/serving.md)
+to download a model file, start the server:
+
+```
+llama-server -m ~/models/qwen3.5-9b-abliterated-Q4_K_M.gguf --port 8080 -c 16384 --jinja
+```
+
+Leave that window alone — the model is now listening on your own computer. To check it is ready,
+in the second window:
+
+```
+curl -s http://127.0.0.1:8080/v1/models
+```
+
+You should get a short reply naming the model.
+
+### 6. Read the document
+
+In the second Terminal window:
 
 ```
 python3 kit/agent/audit.py run --docs work/docs --workdir work --no-think
 ```
 
-It converts any PDFs (`pdftotext`, no `-layout`), has the local model propose claims, runs
-`claim_check.py` (verbatim quote + cited page, or dropped), and writes `work/review.md` — the
-human sheet. The agent stops there on purpose: a person ticks each claim, `signoff.py` records
-who read what, and `audit.py receipt --publish work/publish.jsonl --out work/receipt-draft.md`
-turns the signed claims into a receipt draft. The agent reads and checks; the human judges.
+It converts your PDFs to text, has the model propose findings, checks every quote against the
+cited page, drops what does not match, and writes a review sheet at `work/review.md`. The
+numbers at the end are yours: how many claims the model proposed, how many survived the
+check, how many were dropped.
 
-## What's in the box
+### 7. A person reads every claim
 
-| Path | What it is |
+Open the review sheet in any text editor (Mac: `open -e work/review.md`). It looks like:
+
+```
+## Page 1
+
+- **#0**  `fact` / high
+  - claim: The Public Works Department spent $12,400 on office chairs.
+  - quote: "The Public Works Department spent $12,400 on office chairs"
+  - [ ] agrees  [ ] fix  [ ] drop
+```
+
+For each claim: open the document to the page named in the heading, read the quoted sentence
+in its place, then put an `x` in **one** box — `agrees` if the page says this, `fix` if the
+quote is there but the claim overstates it, `drop` if it is not worth publishing. Save the
+file.
+
+### 8. Record the sign-off
+
+```
+python3 kit/verify/signoff.py --sheet work/review.md --claims work/claims.verified.jsonl --reviewer "Your Name" --out work/publish.jsonl
+```
+
+This writes down who reviewed which claim and when. It refuses to run if any claim is unticked
+or ticked twice — so a half-read sheet cannot slip through.
+
+### 9. Draft the receipt
+
+```
+python3 kit/agent/audit.py receipt --publish work/publish.jsonl --out work/receipt-draft.md
+```
+
+Only the claims you ticked "agrees" go into it.
+
+### 10. Publish it
+
+Finish the draft with `kit/publish/receipt-template.md`, and link
+`kit/publish/correction-policy.md` (what you will do if you got something wrong). A claim
+without a quote does not exist.
+
+## What's in the folders
+
+| Folder | What it is |
 |---|---|
-| `docs/loop.md` | The five-step workflow in detail, with the evidence ladder (fact / inference / opinion / unverified) |
-| `kit/requests/` | Texas Public Information Act request, fee-waiver, follow-up and appeal templates + notes for other states |
-| `kit/model/` | Serving instructions (llama.cpp), the system rules, and the prompts that turn documents into claims |
-| `kit/agent/` | `audit.py` — one command for the whole loop (pdfs → docs → claims → verify → review sheet), and `receipt` to draft a receipt from the signed claims; `build_dataset.py` turns a finished audit into fine-tuning pairs (Phase 2) |
-| `examples/sample-demo/` | A 2-page fake budget with 3 claims — 2 pass, 1 is dropped — so you can see the rule work in 30 seconds without a model |
-| `kit/verify/` | `claim_check.py` (every claim must carry a verbatim quote that exists in the source), the eval harness (refusal/accuracy), the 25-prompt regression suite and its tests |
+| `docs/loop.md` | The five steps in detail, plus how to grade what you find (fact / inference / opinion / unverified) |
+| `kit/requests/` | Public-records request letter, fee-waiver request, follow-up and appeal templates; notes for other states |
+| `kit/model/` | How to download and run the model, the model's rules, and the three prompts: `read-budget.md` for budgets and ledgers, `compare-docs.md` to compare two documents, `extract-claims.md` for a single passage |
+| `kit/agent/` | `audit.py` — the one command that runs steps 6–8 above, plus `receipt` for step 9; `build_dataset.py` turns a finished audit into training data for a custom model |
+| `kit/verify/` | The quote checker, the review-sheet and sign-off tools, a refusal/accuracy test harness and its 25-prompt test set |
 | `kit/publish/` | Receipt template, correction policy, disclaimer, evidence standards |
-| `case-studies/01-austin/` | The worked example — the Austin credit cards receipt (15 page-checked claims), its `publish.jsonl` sign-off, and background notes |
+| `examples/sample-demo/` | The fake budget used in the 30-second demo |
+| `case-studies/01-austin/` | The worked example: Austin credit cards receipt, its sign-off file, and background notes |
 
-## What you need
+## Questions people ask
 
-- **Python 3.9+** — the kit is stdlib-only; no `pip install`.
-- **`pdftotext`** (poppler) to convert PDFs: `brew install poppler` (macOS) / `sudo apt install poppler-utils` (Linux).
-- **llama.cpp** (`llama-server`) and a local model — any Qwen3.5-9B-class GGUF (~6 GB in 4-bit) fits a 16 GB machine; an abliterated build is recommended, see [`kit/model/serving.md`](kit/model/serving.md). A 27B at Q2 (~7.7 GB) or Q4 (~17 GB) also works if you have the RAM.
+**Do I need a graphics card or a paid AI account?** No. The model runs on your own CPU.
+A base-model Mac mini or any recent laptop is enough.
 
-## Quickstart (≈ 20 minutes, no GPU)
+**Is my data sent to a company?** No. The model runs on your machine; documents never leave it.
 
-1. Read `docs/loop.md`.
-2. Copy `kit/requests/texas/tpia-request-template.md`, fill it for the office you are auditing, send it. File the fee waiver at the same time.
-3. When the records arrive, `mkdir -p work/docs` and put the text files (and/or the PDFs) in it. (No document yet? `cp examples/sample-demo/docs/budget-sample.txt work/docs/` — a 2-page demo budget.)
-4. Serve the model (`kit/model/serving.md`), then run `python3 kit/agent/audit.py run --docs work/docs --workdir work --no-think` — it converts PDFs, has the model propose claims, runs the verbatim + page check, and writes the human review sheet.
-5. Open `work/review.md`, tick ONE box per claim, then `python3 kit/verify/signoff.py --sheet work/review.md --claims work/claims.verified.jsonl --reviewer "Your Name" --out work/publish.jsonl` — then `python3 kit/agent/audit.py receipt --publish work/publish.jsonl --out work/receipt-draft.md`.
-6. Publish using `kit/publish/receipt-template.md`, with `kit/publish/correction-policy.md` linked.
+**Why is the model "abliterated"?** AI models are normally trained to refuse certain topics.
+Public records are full of unpleasant material — police reports, abuse complaints, exploitation
+— and a standard model will simply refuse to read some pages, which stops the audit. An
+"abliterated" model is a version with that refusal behaviour removed. It does not make the
+model smarter, and it can cost a little quality; the repo includes tests that measure whether
+answers got worse (see `kit/verify/README.md`).
 
-## The model — and why abliterated
+**What if the model makes something up?** It can propose nonsense — and that is exactly what
+the checks are for. A claim only reaches the review sheet if its quote exists word-for-word on
+the page it names, and only reaches a receipt if a person has ticked "agrees" after reading
+that page. Anything uncited is dropped.
 
-The reader is a local open-weight model (Qwen3.5-9B class, run with llama.cpp on your own machine, roughly 6 GB in 4-bit). It runs locally for the confidentiality of sources and documents; and the abliterated build is used **because public records are about unpleasant things** — police reports, abuse complaints, exploitation — and stock models refuse to read them. That refusal is a false positive that stops the work; the abliteration removes it without adding any capability, and the eval suite reports what changed (see `kit/verify/README.md`).
+**Do I need to know how to code?** No. Copy the commands, replace "Your Name" with yours.
+
+**Does it work on Windows?** The kit is plain Python and should work; the setup steps here are
+written and tested for macOS and Linux.
 
 ## Licences
 
@@ -83,4 +210,6 @@ The reader is a local open-weight model (Qwen3.5-9B class, run with llama.cpp on
 
 ## Disclaimer
 
-Not legal advice. Public-records law varies by state and changes; check the current statute and, when a finding becomes a story, get a lawyer or your editor to review. The kit finds *anomalies for a human to verify* — it never accuses anyone, and a claim without a quote does not exist.
+Not legal advice. Public-records law varies by state and changes; check the current statute and,
+when a finding becomes a story, get a lawyer or your editor to review. The kit finds *anomalies
+for a human to verify* — it never accuses anyone, and a claim without a quote does not exist.
