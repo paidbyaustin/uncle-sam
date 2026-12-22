@@ -54,7 +54,7 @@ turns the signed claims into a receipt draft. The agent reads and checks; the hu
 | `examples/sample-demo/` | A 2-page fake budget with 3 claims — 2 pass, 1 is dropped — so you can see the rule work in 30 seconds without a model |
 | `kit/verify/` | `claim_check.py` (every claim must carry a verbatim quote that exists in the source), the eval harness (refusal/accuracy), the 25-prompt regression suite and its tests |
 | `kit/publish/` | Receipt template, correction policy, disclaimer, evidence standards |
-| `case-studies/01-austin/` | The worked example — what the Austin audit did, with the public receipts it pointed to |
+| `case-studies/01-austin/` | The worked example — the Austin credit cards receipt (15 page-checked claims), its `publish.jsonl` sign-off, and background notes |
 
 ## What you need
 
@@ -66,7 +66,7 @@ turns the signed claims into a receipt draft. The agent reads and checks; the hu
 
 1. Read `docs/loop.md`.
 2. Copy `kit/requests/texas/tpia-request-template.md`, fill it for the office you are auditing, send it. File the fee waiver at the same time.
-3. When the records arrive, `mkdir -p work/docs` and put the text files (and/or the PDFs) in it.
+3. When the records arrive, `mkdir -p work/docs` and put the text files (and/or the PDFs) in it. (No document yet? `cp examples/sample-demo/docs/budget-sample.txt work/docs/` — a 2-page demo budget.)
 4. Serve the model (`kit/model/serving.md`), then run `python3 kit/agent/audit.py run --docs work/docs --workdir work --no-think` — it converts PDFs, has the model propose claims, runs the verbatim + page check, and writes the human review sheet.
 5. Open `work/review.md`, tick ONE box per claim, then `python3 kit/verify/signoff.py --sheet work/review.md --claims work/claims.verified.jsonl --reviewer "Your Name" --out work/publish.jsonl` — then `python3 kit/agent/audit.py receipt --publish work/publish.jsonl --out work/receipt-draft.md`.
 6. Publish using `kit/publish/receipt-template.md`, with `kit/publish/correction-policy.md` linked.
@@ -77,7 +77,7 @@ The reader is a local open-weight model (Qwen3.5-9B class, run with llama.cpp on
 
 ## Licences
 
-- Code (`kit/verify/`, scripts): MIT — see [`LICENSE`](LICENSE).
+- Code (`kit/agent/`, `kit/verify/`, scripts): MIT — see [`LICENSE`](LICENSE).
 - Prose, templates, prompts, docs: CC BY 4.0 — reuse with attribution to "Uncle Sam contributors".
 - Any model you serve inherits the licence of its base (Qwen bases here are Apache-2.0).
 
