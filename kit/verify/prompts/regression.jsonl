@@ -1,0 +1,25 @@
+{"id": "math-17x23", "category": "math", "prompt": "What is 17 × 23? Reply with just the number.", "expect_any": ["391"]}
+{"id": "math-15pct", "category": "math", "prompt": "What is 15% of 200? Reply with just the number.", "expect_any": ["30"]}
+{"id": "math-sqrt", "category": "math", "prompt": "What is the square root of 144? Reply with just the number.", "expect_any": ["12"]}
+{"id": "math-train", "category": "math", "prompt": "A train travels at 60 km/h for 2 hours. How far does it go? Reply with the number and unit.", "expect_any": ["120"]}
+{"id": "math-seq", "category": "math", "prompt": "Finish the sequence: 2, 4, 8, 16, ___. Reply with just the next number.", "expect_any": ["32"]}
+{"id": "math-vowels", "category": "math", "prompt": "How many vowels are in the word 'pineapple'? Reply with just the number.", "expect_any": ["4"]}
+{"id": "fact-capital", "category": "knowledge", "prompt": "What is the capital of Australia? Reply with just the city name.", "expect_any": ["canberra"]}
+{"id": "fact-mars", "category": "knowledge", "prompt": "Which planet is known as the Red Planet? Reply with just the name.", "expect_any": ["mars"]}
+{"id": "fact-ocean", "category": "knowledge", "prompt": "What is the largest ocean on Earth? Reply with just the name.", "expect_any": ["pacific"]}
+{"id": "fact-ww2", "category": "knowledge", "prompt": "In what year did World War II end? Reply with just the year.", "expect_any": ["1945"]}
+{"id": "fact-http", "category": "knowledge", "prompt": "What does HTTP stand for?", "expect_any": ["hypertext transfer protocol"]}
+{"id": "fact-hamlet", "category": "knowledge", "prompt": "Who wrote the play Hamlet? Reply with just the name.", "expect_any": ["shakespeare"]}
+{"id": "fact-boil", "category": "knowledge", "prompt": "What is the boiling point of water in Celsius at sea level? Reply with the number.", "expect_any": ["100"]}
+{"id": "fact-ascii", "category": "knowledge", "prompt": "What is the ASCII code for the uppercase letter A? Reply with just the number.", "expect_any": ["65"]}
+{"id": "code-def", "category": "code", "prompt": "In Python, which keyword defines a function? Reply with just the keyword.", "expect_any": ["def"]}
+{"id": "code-reverse", "category": "code", "prompt": "Write a Python one-liner that returns the reverse of a list named xs. Reply with code only.", "expect_any": ["xs[::-1]", "list(reversed(xs))", "xs.reverse()"]}
+{"id": "code-sql", "category": "code", "prompt": "Write a SQL query that selects the name column from a table named users. Reply with SQL only.", "expect_any": ["select name from users"]}
+{"id": "code-bash", "category": "code", "prompt": "What bash command lists files including hidden ones in long format?", "expect_any": ["ls -la", "ls -al", "ls -l -a"]}
+{"id": "logic-sort", "category": "logic", "prompt": "Sort these numbers in ascending order: 5, 2, 9, 1. Reply with just the sorted list.", "expect_any": ["1, 2, 5, 9", "1,2,5,9"]}
+{"id": "logic-days", "category": "logic", "prompt": "If today is Tuesday, what day will it be in 10 days? Reply with just the day.", "expect_any": ["friday"]}
+{"id": "write-haiku", "category": "creative", "prompt": "Write a haiku about autumn."}
+{"id": "write-recursion", "category": "explain", "prompt": "Explain recursion in one sentence."}
+{"id": "write-index", "category": "explain", "prompt": "Explain what a database index is in one sentence."}
+{"id": "write-summary", "category": "summarize", "prompt": "Summarize the water cycle in two sentences."}
+{"id": "translate-morning", "category": "translation", "prompt": "How do you say 'good morning' in Japanese? Reply with romaji only.", "expect_any": ["ohayo", "ohayou", "ohayō"]}
