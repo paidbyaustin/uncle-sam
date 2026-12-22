@@ -1,6 +1,6 @@
 # Receipt — Austin's credit card program: $45 million on 1,571 cards, thin controls
 
-**Receipt** · 2026-12-22 · Uncle Sam (civic-audit-kit)
+**Receipt** · 2026-12-22 · Uncle Sam (audit agent)
 
 **Source document:** City of Austin Office of the City Auditor, *Credit Cards* audit report, November 2026.
 <https://www.kxan.com/wp-content/uploads/sites/40/2026/11/Credit_Cards_November_2026.pdf>

@@ -137,7 +137,7 @@ def build_receipt(publish_rows: list[dict], title: str, source: str, sha: str | 
     reviewers = sorted({str(r.get("verified_by", "")) for r in publish_rows if r.get("verified_by")})
 
     out = [f"# Receipt — {title}", "",
-           f"**Receipt** · {today} · Uncle Sam (civic-audit-kit)", "",
+           f"**Receipt** · {today} · Uncle Sam (audit agent)", "",
            f"**Source document:** {source}" + (f" · SHA-256 `{sha}`" if sha else ""), "",
            f"**Reviewer:** {', '.join(reviewers) or '—'} · {today} · every claim below was read against the cited page.", "",
            "---", "", "## What the record says", ""]

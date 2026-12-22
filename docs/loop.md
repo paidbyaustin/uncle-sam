@@ -1,4 +1,4 @@
-# The loop — how a civic audit works
+# The loop — how an audit agent works
 
 Five steps, in order. Each one exists to stop a specific failure mode.
 
@@ -89,7 +89,7 @@ The tool finds anomalies; the person makes the call.
 | **unverified** | Someone said it; no document yet. Publish as "unverified" or not at all. |
 | **opinion** | Yours or someone else's judgment. Label it. |
 
-**Failure mode this stops:** the defamation claim, the correction, the apology — the one thing that ends a civic-audit project.
+**Failure mode this stops:** the defamation claim, the correction, the apology — the one thing that ends an audit project.
 
 ## 5. Publish — receipts
 

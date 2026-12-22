@@ -1,4 +1,4 @@
-# Uncle Sam — open-source civic audit agent
+# Uncle Sam — open-source audit agent
 
 **A free, open-source tool to audit your city government and bring the money back where it belongs — in your community.**
 

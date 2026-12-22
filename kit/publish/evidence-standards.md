@@ -1,6 +1,6 @@
 # Evidence standards — the ladder and the rules
 
-The single place where a civic-audit project lives or dies is whether a reader can check a claim.
+The single place where an audit project lives or dies is whether a reader can check a claim.
 
 ## The ladder
 
