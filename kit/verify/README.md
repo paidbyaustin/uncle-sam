@@ -27,4 +27,4 @@ Same instruments used on the abliteration run: the eval harness measures false r
 python3 -m unittest discover -s kit/verify/tests
 ```
 
-17 tests: claim verbatim-matching incl. unicode and whitespace, missing page, unknown doc, pairwise checks, CLI exit codes; `run_reader` chunking by page (`\f`), JSONL parsing, and an end-to-end run against a stub OpenAI-compatible server; the harness and KL tests carried over from the abliteration fork.
+25 tests: claim verbatim-matching incl. unicode and whitespace, missing page, unknown doc, pairwise checks, CLI exit codes; `run_reader` chunking by page (`\f`), JSONL parsing, and an end-to-end run against a stub OpenAI-compatible server; the harness and KL tests carried over from the abliteration fork.

@@ -1,0 +1,3 @@
+{"claim": "The Public Works Department spent $12,400 on office chairs.", "quote": "The Public Works Department spent $12,400 on office chairs", "document": "budget-sample.txt", "page": 1, "status": "fact", "confidence": "high"}
+{"claim": "The Fleet Division spent $310,000 on fuel in fiscal year 2026.", "quote": "The Fleet Division spent $310,000 on fuel in fiscal year 2026", "document": "budget-sample.txt", "page": 2, "status": "fact", "confidence": "high"}
+{"claim": "The Fire Department spent $999,000 on overtime.", "quote": "The Fire Department spent $999,000 on overtime", "document": "budget-sample.txt", "page": 2, "status": "fact", "confidence": "high"}

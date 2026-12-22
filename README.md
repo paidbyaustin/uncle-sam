@@ -18,6 +18,15 @@ A toolkit for a resident with a laptop: file the public-records request, collect
 
 Details: [`docs/loop.md`](docs/loop.md).
 
+## See it work — 30 seconds, no model
+
+```
+python3 kit/verify/claim_check.py --claims examples/sample-demo/claims.jsonl --docs examples/sample-demo/docs
+```
+
+Two claims pass (the quote is on the cited page), one is dropped (its quote is nowhere in the
+document). Exit code 1 because one was dropped. That is the whole rule: no citation, no claim.
+
 ## The agent — one command
 
 `kit/agent/audit.py` runs the loop on a folder of records:
@@ -44,11 +53,17 @@ turns the signed claims into a receipt draft. The agent reads and checks; the hu
 | `kit/publish/` | Receipt template, correction policy, disclaimer, evidence standards |
 | `case-studies/01-austin/` | The worked example — what the Austin audit did, with the public receipts it pointed to |
 
+## What you need
+
+- **Python 3.9+** — the kit is stdlib-only; no `pip install`.
+- **`pdftotext`** (poppler) to convert PDFs: `brew install poppler` (macOS) / `sudo apt install poppler-utils` (Linux).
+- **llama.cpp** (`llama-server`) and a local model — any Qwen3.5-9B-class GGUF (~6 GB in 4-bit) fits a 16 GB machine; an abliterated build is recommended, see [`kit/model/serving.md`](kit/model/serving.md). A 27B at Q2 (~7.7 GB) or Q4 (~17 GB) also works if you have the RAM.
+
 ## Quickstart (≈ 20 minutes, no GPU)
 
 1. Read `docs/loop.md`.
 2. Copy `kit/requests/texas/tpia-request-template.md`, fill it for the office you are auditing, send it. File the fee waiver at the same time.
-3. When the records arrive, put the text files (and/or the PDFs) in `work/docs/`.
+3. When the records arrive, `mkdir -p work/docs` and put the text files (and/or the PDFs) in it.
 4. Serve the model (`kit/model/serving.md`), then run `python3 kit/agent/audit.py run --docs work/docs --workdir work --no-think` — it converts PDFs, has the model propose claims, runs the verbatim + page check, and writes the human review sheet.
 5. Tick the sheet, run `kit/verify/signoff.py` to record who read what, then `python3 kit/agent/audit.py receipt --publish work/publish.jsonl --out work/receipt-draft.md`.
 6. Publish using `kit/publish/receipt-template.md`, with `kit/publish/correction-policy.md` linked.

@@ -78,6 +78,14 @@ def cmd_run(a) -> int:
         converted += convert_pdfs(Path(a.pdfs), docs)
     converted += 0 if a.no_pdf else convert_pdfs(docs, docs)  # PDFs sitting in docs/ too
 
+    have_docs = docs.is_dir() and any(p.suffix.lower() in (".txt", ".md") and p.is_file()
+                                       for p in docs.iterdir())
+    if not have_docs:
+        print(f"No .txt/.md documents in {docs}. Put the records there "
+              f"(PDFs are converted automatically if pdftotext is installed), then re-run.",
+              file=sys.stderr)
+        return 2
+
     # 1. read — local model proposes claims with verbatim quotes
     if claims.exists():
         claims.unlink()  # reader appends; a rerun should not double-count
@@ -88,10 +96,12 @@ def cmd_run(a) -> int:
             read_cmd += [flag, str(val)]
     if a.no_think:
         read_cmd.append("--no-think")
-    r = _run(read_cmd)
+    r = _run(read_cmd, capture_output=True)
     if r.returncode != 0:
-        print(r.stderr[-2000:], file=sys.stderr)
+        print((r.stderr or r.stdout or f"reader exited {r.returncode}")[-3000:], file=sys.stderr)
         return r.returncode or 2
+    if r.stderr:
+        print(r.stderr, file=sys.stderr, end="")  # per-chunk progress from run_reader
 
     # 2. verify — verbatim quote + cited page, or drop
     ver = _run([PY, str(KIT / "verify" / "claim_check.py"), "--claims", str(claims),
