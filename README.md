@@ -6,6 +6,8 @@ A toolkit for a resident with a laptop: file the public-records request, collect
 
 **The one rule of this repo: no citation, no claim.** Every sentence the tool outputs about your city must point at a document and a page, with a verbatim quote. Anything that cannot be cited is dropped, not softened.
 
+**See a finished receipt:** [`case-studies/01-austin/receipt-credit-cards-2026-11.md`](case-studies/01-austin/receipt-credit-cards-2026-11.md) — Austin's credit cards audit, 15 claims, each one quoted and page-checked, with the sign-off record beside it.
+
 ## The loop (five steps)
 
 ```
@@ -29,7 +31,7 @@ document). Exit code 1 because one was dropped. That is the whole rule: no citat
 
 ## The agent — one command
 
-`kit/agent/audit.py` runs the loop on a folder of records:
+`kit/agent/audit.py` runs the loop on a folder of records (default prompt: `kit/model/prompts/read-budget.md` for budgets and ledgers; pass `--prompt kit/model/prompts/compare-docs.md` to compare two documents, or `extract-claims.md` for a single passage):
 
 ```
 python3 kit/agent/audit.py run --docs work/docs --workdir work --no-think
@@ -48,7 +50,8 @@ turns the signed claims into a receipt draft. The agent reads and checks; the hu
 | `docs/loop.md` | The five-step workflow in detail, with the evidence ladder (fact / inference / opinion / unverified) |
 | `kit/requests/` | Texas Public Information Act request, fee-waiver, follow-up and appeal templates + notes for other states |
 | `kit/model/` | Serving instructions (llama.cpp), the system rules, and the prompts that turn documents into claims |
-| `kit/agent/` | `audit.py` — one command for the whole loop (pdfs → docs → claims → verify → review sheet), and `receipt` to draft a receipt from the signed claims |
+| `kit/agent/` | `audit.py` — one command for the whole loop (pdfs → docs → claims → verify → review sheet), and `receipt` to draft a receipt from the signed claims; `build_dataset.py` turns a finished audit into fine-tuning pairs (Phase 2) |
+| `examples/sample-demo/` | A 2-page fake budget with 3 claims — 2 pass, 1 is dropped — so you can see the rule work in 30 seconds without a model |
 | `kit/verify/` | `claim_check.py` (every claim must carry a verbatim quote that exists in the source), the eval harness (refusal/accuracy), the 25-prompt regression suite and its tests |
 | `kit/publish/` | Receipt template, correction policy, disclaimer, evidence standards |
 | `case-studies/01-austin/` | The worked example — what the Austin audit did, with the public receipts it pointed to |

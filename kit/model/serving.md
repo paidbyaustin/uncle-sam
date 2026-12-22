@@ -12,7 +12,7 @@ The reader is an open-weight model running on your own machine. Nothing leaves i
 
 ## Run it
 
-With [llama.cpp](https://github.com/ggml-org/llama.cpp) installed (`llama-server` on your PATH):
+With [llama.cpp](https://github.com/ggml-org/llama.cpp) installed (`brew install llama.cpp` on macOS; build from source otherwise — you need `llama-server` on your PATH):
 
 ```
 llama-server -m ~/models/qwen3.5-9b-abliterated-Q4_K_M.gguf --port 8080 -c 16384 --jinja

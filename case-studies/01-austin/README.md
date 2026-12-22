@@ -1,8 +1,11 @@
 # Case study 01 — the Austin audit (work in progress)
 
-*The worked example for the kit. This is a first draft written from the project's public
-statements; the full receipt set (requests, document list, prompts, verified claims) belongs
-in this folder as it is assembled.*
+*The worked example. This page was written first, from the project's earlier public posts,
+and is kept as background. **The verified product of this audit is the receipt:
+[`receipt-credit-cards-2026-11.md`](receipt-credit-cards-2026-11.md) with its sign-off record
+[`publish.jsonl`](publish.jsonl)** — 15 claims, each quoted and read against its page. The
+"fraud" wording in the posts quoted below is the project's earlier language, not the audit's:
+the City Auditor's report does not allege a crime, and the receipt says so.*
 
 ## What was done
 
